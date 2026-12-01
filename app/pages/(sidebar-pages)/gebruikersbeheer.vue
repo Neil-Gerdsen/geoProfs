@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import AddUserModal from '../modals/addUserModal.vue'
-import AddRoleModal from '../modals/addRoleModel.vue'
-import UpdateRoleModel from '../modals/updateRoleModel.vue'
-import UpdateUserModel from '../modals/updateUserModel.vue'
+import AddUserModal from '../../modals/addUserModal.vue'
+import AddRoleModal from '../../modals/addRoleModel.vue'
+import UpdateRoleModel from '../../modals/updateRoleModel.vue'
+import UpdateUserModel from '../../modals/updateUserModel.vue'
 
 
 definePageMeta({ layout: 'sidebar' })
