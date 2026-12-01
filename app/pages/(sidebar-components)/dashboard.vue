@@ -6,6 +6,9 @@ const { userName } = await useCurrentUser()
 // 1. Data ophalen via de API
 const { data: verlof } = await useFetch('/api/verlof/saldo')
 const { data: aanvragen } = await useFetch('/api/verlof/aanvraag', { default: () => [] })
+const { data: aanwezigheid } = await useFetch('/api/aanwezigheid', { default: () => ({ status: 'aanwezig', ziek: false }) })
+const { data: ziekte } = await useFetch('/api/ziekmelden/dagen', { default: () => ({ dagen: 0 }) })
+const ziekDagen = computed(() => ziekte.value.dagen)
 
 // 3 eerstvolgende aanvragen die nog niet afgelopen zijn (lokale datum, YYYY-MM-DD)
 const vandaag = new Date().toLocaleDateString('sv-SE')
@@ -23,6 +26,11 @@ const lopend = computed(() => aanvragen.value.filter(a => a.status === 'aangevra
 const totalBudgetDays = 32 // Standaard jaartotaal
 
 const formatDays = (days: number | null) => days != null ? `${Number(days.toFixed(2))} dagen` : '?'
+const statusTekst: Record<string, string> = {
+  aanwezig: 'Aanwezig',
+  vrij: 'Vrij',
+  ziek: 'Ziek'
+}
 
 const remainingDays = computed(() => {
   const dagen = verlof.value?.verlof_dagen
@@ -49,7 +57,7 @@ const remainingColor = computed(() => {
 const stats = computed(() => [
   { value: formatDays(remainingDays.value), label: 'Verlof resterend' },
   { value: formatDays(remainingDays.value != null ? usedDays.value : null), label: 'Verlof opgenomen' },
-  { value: '0 dagen', label: 'Ziekgemeld' },
+  { value: statusTekst[aanwezigheid.value.status] ?? '?', label: 'Aanwezigheid' },
   { value: String(lopend.value), label: 'Aanvragen in behandeling' }
 ])
 
@@ -79,7 +87,8 @@ const formatMoment = (d: string) =>
 
     <!-- Stat Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-      <UCard v-for="stat in stats" :key="stat.label" class="bg-black text-white rounded-2xl border-none" :ui="{ body: 'p-6 sm:p-8' }">
+      <UCard v-for="stat in stats" :key="stat.label" class="bg-black text-white rounded-2xl border-none"
+        :ui="{ body: 'p-6 sm:p-8' }">
         <p class="text-2xl font-semibold">{{ stat.value }}</p>
         <p class="text-xs text-neutral-400 mt-1">{{ stat.label }}</p>
       </UCard>
@@ -89,56 +98,54 @@ const formatMoment = (d: string) =>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Verlofsaldo Card (rekt mee tot de hoogte van de aanvragen-kolom) -->
       <section class="flex flex-col gap-3 min-w-0">
-      <!-- Onzichtbare kopregel met dezelfde hoogte als 'Aankomende aanvragen', zodat de kaarten gelijk beginnen -->
-      <div class="hidden lg:flex justify-between items-center invisible" aria-hidden="true">
-        <h2 class="text-sm font-semibold">&nbsp;</h2>
-        <UButton label="&nbsp;" variant="link" color="neutral" size="xs" tabindex="-1" />
-      </div>
-
-      <UCard
-          class="bg-black text-white rounded-2xl border-none flex-1 flex flex-col"
-          :ui="{ header: 'px-6 py-3 sm:px-6', body: 'px-6 py-4 sm:px-6 sm:py-4 flex-1 grid grid-rows-2' }"
-      >
-        <template #header>
-          <div class="flex justify-between items-center">
-            <span class="text-sm font-semibold">Verlofsaldo overzicht</span>
-            <span class="text-xs text-neutral-400">{{ formatDays(totalBudgetDays) }} budget</span>
-          </div>
-        </template>
-
-        <!-- Gewoon verlof -->
-        <div class="flex flex-col justify-center gap-2 pb-3">
-          <div class="flex justify-between text-xs">
-            <span>Gewoon verlof</span>
-            <span class="text-neutral-400">
-              {{ remainingDays != null ? Number(remainingDays.toFixed(2)) : '?' }} / {{ totalBudgetDays }} dagen
-            </span>
-          </div>
-          <UProgress :model-value="remainingDays ?? 0" :max="totalBudgetDays" :color="remainingColor" size="md" />
-          <p class="text-[11px] text-neutral-400">
-            {{ formatDays(remainingDays) }} beschikbaar
-          </p>
+        <!-- Onzichtbare kopregel met dezelfde hoogte als 'Aankomende aanvragen', zodat de kaarten gelijk beginnen -->
+        <div class="hidden lg:flex justify-between items-center invisible" aria-hidden="true">
+          <h2 class="text-sm font-semibold">&nbsp;</h2>
+          <UButton label="&nbsp;" variant="link" color="neutral" size="xs" tabindex="-1" />
         </div>
 
-        <!-- Ziekmeldingen -->
-        <div class="flex flex-col justify-center gap-2 pt-3 border-t border-neutral-900">
-          <div class="flex justify-between text-xs">
-            <span>Ziekmeldingen</span>
-            <span class="text-neutral-400">0 dagen</span>
+        <UCard class="bg-black text-white rounded-2xl border-none flex-1 flex flex-col"
+          :ui="{ header: 'px-6 py-3 sm:px-6', body: 'px-6 py-4 sm:px-6 sm:py-4 flex-1 grid grid-rows-2' }">
+          <template #header>
+            <div class="flex justify-between items-center">
+              <span class="text-sm font-semibold">Verlofsaldo overzicht</span>
+              <span class="text-xs text-neutral-400">{{ formatDays(totalBudgetDays) }} budget</span>
+            </div>
+          </template>
+
+          <!-- Gewoon verlof -->
+          <div class="flex flex-col justify-center gap-2 pb-3">
+            <div class="flex justify-between text-xs">
+              <span>Gewoon verlof</span>
+              <span class="text-neutral-400">
+                {{ remainingDays != null ? Number(remainingDays.toFixed(2)) : '?' }} / {{ totalBudgetDays }} dagen
+              </span>
+            </div>
+            <UProgress :model-value="remainingDays ?? 0" :max="totalBudgetDays" :color="remainingColor" size="md" />
+            <p class="text-[11px] text-neutral-400">
+              {{ formatDays(remainingDays) }} beschikbaar
+            </p>
           </div>
-          <UProgress :model-value="0" :max="40" color="error" size="md" />
-          <p class="text-[11px] text-neutral-400">
-            0 dagen ziekgemeld
-          </p>
-        </div>
-      </UCard>
+
+          <!-- Ziekmeldingen -->
+          <div class="flex flex-col justify-center gap-2 pt-3 border-t border-neutral-900">
+            <div class="flex justify-between text-xs">
+              <span>Ziekmeldingen</span>
+              <span class="text-neutral-400">{{ formatDays(ziekDagen) }}</span>
+            </div>
+            <p class="text-[11px] text-neutral-400">
+              Dit jaar ziekgemeld
+            </p>
+          </div>
+        </UCard>
       </section>
 
       <!-- Aankomende aanvragen (zelfde layout als Mijn aanvragen) -->
       <section class="space-y-3 min-w-0">
         <div class="flex justify-between items-center">
           <h2 class="text-sm font-semibold">Aankomende aanvragen</h2>
-          <UButton label="Bekijk alles" to="/mijn-aanvragen" variant="link" color="neutral" size="xs" class="text-neutral-500" />
+          <UButton label="Bekijk alles" to="/mijn-aanvragen" variant="link" color="neutral" size="xs"
+            class="text-neutral-500" />
         </div>
 
         <div class="space-y-3">
