@@ -7,7 +7,8 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "test": "vitest"
   },
   "dependencies": {
     "@nuxt/ui": "^4.11.3",
@@ -23,6 +24,7 @@
     "esbuild": "^0.28.1"
   },
   "devDependencies": {
-    "@anthropic-ai/claude-code": "^2.1.296"
+    "@anthropic-ai/claude-code": "^2.1.296",
+    "vitest": "^5.1.2"
   }
 }
