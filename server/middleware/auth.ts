@@ -17,6 +17,6 @@ export default defineEventHandler(async (event) => {
   }
 
   if (pathname === '/login' && user) {
-    return sendRedirect(event, '/')
+    return sendRedirect(event, '/dashboard')
   }
 })
