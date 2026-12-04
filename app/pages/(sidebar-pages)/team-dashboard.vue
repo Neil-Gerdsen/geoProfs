@@ -98,12 +98,19 @@ onMounted(() => {
     <div class="flex flex-col gap-4">
       <UCard v-for="user in members" :key="user.id">
         <div class="flex items-center gap-3">
-          <UAvatar
-              :text="getInitials(user.username || user.email)"
-              size="sm"
-              class="bg-neutral-800 text-white font-mono font-medium"
-          />
+
+          <UAvatar :text="getInitials(user.username || user.email)" size="sm"
+                   class="bg-neutral-800 text-white font-mono font-medium" />
           <p>{{ user.username || user.email }}</p>
+          <span class="text-xs text-neutral-400 ml-auto capitalize">{{ user.status }}</span>
+          <span
+              class="size-2.5 rounded-full shrink-0"
+              :class="{
+              'bg-green-500': user.status === 'aanwezig',
+              'bg-red-500':   user.status === 'ziek',
+              'bg-amber-500': user.status === 'vrij'
+              }"
+          />
         </div>
       </UCard>
     </div>
