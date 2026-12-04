@@ -18,12 +18,9 @@ const { data: members } = await useFetch(
     () => teamId.value ? `/api/teams/${teamId.value}/members` : null,
     { watch: [teamId] }
 )
-const aantalLeden = computed(() => members.value?.length ?? 0)
-
-const { data: ziek } = await useFetch(
-    () => teamId.value ? `/api/teams/${teamId.value}/ziek` : null,
-    { watch: [teamId] }
-)
+const aantalLeden  = computed(() => members.value?.length ?? 0)
+const aantalVerlof = computed(() => members.value?.filter(m => m.status === 'vrij').length ?? 0)
+const aantalZiek   = computed(() => members.value?.filter(m => m.status === 'ziek').length ?? 0)
 
 definePageMeta({ layout: 'sidebar' })
 
@@ -39,9 +36,9 @@ function getInitials(naam: string) {
 
 const stats = computed(() => [
   { value: 'N/A', label: 'Openstaande vragen' },
-  { value: 'N/A', label: 'Teamleden met verlof vandaag' },
+  { value: aantalVerlof.value, label: 'Teamleden met verlof vandaag' },
   { value: aantalLeden.value, label: 'Teamleden aanwezig' },
-  { value: ziek.value?.count ?? 0, label: 'Ziek vandaag' }
+  { value: aantalZiek.value?.count ?? 0, label: 'Ziek vandaag' }
 ])
 
 interface User {
