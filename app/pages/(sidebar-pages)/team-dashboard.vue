@@ -105,7 +105,7 @@ onMounted(() => {
               :class="{
               'bg-green-500': user.status === 'aanwezig',
               'bg-red-500':   user.status === 'ziek',
-              'bg-amber-500': user.status === 'vrij'
+              'bg-blue-500': user.status === 'vrij'
               }"
           />
         </div>
