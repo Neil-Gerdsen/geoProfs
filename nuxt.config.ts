@@ -1,5 +1,5 @@
-import tailwindcss from "@tailwindcss/vite";
-import { defineNuxtConfig } from "nuxt/config";
+import tailwindcss from '@tailwindcss/vite'
+import { defineNuxtConfig } from 'nuxt/config'
 
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -12,7 +12,21 @@ export default defineNuxtConfig({
     '@nuxt/ui'
   ],
 
+  vite: {
+    plugins: [tailwindcss()]
+  },
+
   supabase: {
-    redirect: false
+    redirect: true,
+    redirectOptions: {
+      login: '/login',
+      callback: '/confirm',
+      exclude: []
+    },
+    cookieOptions: {
+      maxAge: 60 * 60 * 2, // 2 uur
+      sameSite: 'lax',
+      secure: !import.meta.dev
+    }
   }
 })
