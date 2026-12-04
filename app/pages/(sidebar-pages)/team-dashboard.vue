@@ -20,6 +20,11 @@ const { data: members } = await useFetch(
 )
 const aantalLeden = computed(() => members.value?.length ?? 0)
 
+const { data: ziek } = await useFetch(
+    () => teamId.value ? `/api/teams/${teamId.value}/ziek` : null,
+    { watch: [teamId] }
+)
+
 definePageMeta({ layout: 'sidebar' })
 
 const supabase = useSupabaseClient()
@@ -36,7 +41,7 @@ const stats = computed(() => [
   { value: 'N/A', label: 'Openstaande vragen' },
   { value: 'N/A', label: 'Teamleden met verlof vandaag' },
   { value: aantalLeden.value, label: 'Teamleden aanwezig' },
-  { value: 'N/A', label: 'Ziek vandaag' }
+  { value: ziek.value?.count ?? 0, label: 'Ziek vandaag' }
 ])
 
 interface User {
