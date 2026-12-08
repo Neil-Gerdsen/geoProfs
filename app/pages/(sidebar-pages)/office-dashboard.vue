@@ -1,18 +1,25 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { computed } from 'vue'
 
 definePageMeta({ layout: 'sidebar' })
 
-const supabase = useSupabaseClient()
-const userSession = useSupabaseUser()
 const { userName } = await useCurrentUser()
-const { data: teams } = await useFetch('/api/teams')
 
-function getInitials(naam: string) {
-  const parts = naam.trim().split(/\s+/)
+function getInitials(naam?: string | null) {
+  const parts = (naam ?? '').trim().split(/\s+/)
+  if (!parts[0]) return '?'
   if (parts.length === 1) return parts[0][0]?.toUpperCase() || '?'
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
 }
+
+const statusConfig: Record<string, { label: string, dot: string }> = {
+  aanwezig: { label: 'Aanwezig', dot: 'bg-green-500' },
+  ziek:     { label: 'Ziek',     dot: 'bg-red-500' },
+  vrij:     { label: 'Vrij',     dot: 'bg-amber-500' }
+}
+
+const { data } = await useFetch('/api/office/teams')
+const teams = computed(() => data.value?.teams ?? [])
 
 const stats = computed(() => [
   { value: 'N/A', label: 'Verlofaanvragen' },
@@ -20,41 +27,6 @@ const stats = computed(() => [
   { value: 'N/A', label: 'Manager(s) ziek vandaag' },
   { value: 'N/A', label: 'Teams zonder manager vandaag' }
 ])
-
-interface Manager {
-  email: string
-  username?: string
-  userInitials?: string
-}
-
-const loading = ref(false)
-const errorMessage = ref('')
-const managers = ref<Manager[]>([])
-
-async function fetchUsers() {
-  loading.value = true
-  errorMessage.value = ''
-
-  try {
-    const response = await $fetch<any[]>('/api/user/all')
-
-    managers.value = response.map(manager => ({
-      email: manager.email,
-      username: manager.user_metadata?.display_name || '',
-      userInitials: getInitials(manager.user_metadata?.display_name || manager.email)
-    }))
-  } catch (error) {
-    console.error('Fout bij ophalen gebruikers:', error)
-    errorMessage.value = 'Gebruikers konden niet worden opgehaald.'
-  } finally {
-    loading.value = false
-  }
-}
-
-onMounted(() => {
-  fetchUsers()
-})
-
 </script>
 
 <template>
@@ -70,29 +42,38 @@ onMounted(() => {
     </UCard>
   </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-    <UCard class="bg-black text-white rounded-2xl border-none" :ui="{ body: 'p-6 sm:p-8' }">
-      <p class="text-2xl font-bold mb-4">Teams</p>
-      <div class="flex flex-col gap-4">
-        <UCard v-for="team in teams" :key="team.id">
-          <div class="flex items-center gap-3">
-            <p>{{ team.team_name }}</p>
-          </div>
-        </UCard>
-      </div>
-    </UCard>
-    <UCard class="bg-black text-white rounded-2xl border-none" :ui="{ body: 'p-6 sm:p-8' }">
-      <p class="text-2xl font-bold mb-4">Manager aanwezigheid</p>
-      <div class="flex flex-col gap-4">
-        <UCard v-for="user in managers" :key="user.email">
-          <div class="flex items-center gap-3">
-            <UAvatar :text="user.userInitials" size="sm" class="bg-neutral-800 text-white font-mono font-medium" />
-            <p>{{ user.username || user.email }}</p>
-          </div>
-        </UCard>
-      </div>
-    </UCard>
+  <UCard class="bg-black text-white rounded-2xl border-none" :ui="{ body: 'p-6 sm:p-8' }">
+    <p class="text-2xl font-bold mb-4">Teams</p>
 
-  </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <UCard v-for="team in teams" :key="team.id" :ui="{ body: 'p-5' }">
+        <p class="text-lg font-semibold mb-4">{{ team.team_name }}</p>
+
+        <div v-if="team.manager" class="flex items-center gap-3">
+          <UAvatar
+            :text="getInitials(team.manager.naam || team.manager.email)"
+            size="sm"
+            class="bg-neutral-800 text-white font-mono font-medium"
+          />
+          <div class="min-w-0">
+            <p class="text-sm truncate">{{ team.manager.naam || team.manager.email }}</p>
+            <p class="text-xs text-neutral-400">Manager</p>
+          </div>
+          <span class="ml-auto flex items-center gap-2 text-xs text-neutral-300 shrink-0">
+            {{ statusConfig[team.manager.status]?.label }}
+            <span class="size-2.5 rounded-full" :class="statusConfig[team.manager.status]?.dot" />
+          </span>
+        </div>
+
+        <div v-else class="flex items-center gap-3 text-neutral-500">
+          <span class="size-8 rounded-full bg-neutral-900 grid place-content-center text-xs shrink-0">—</span>
+          <p class="text-sm">Niet toegewezen</p>
+          <span class="ml-auto flex items-center gap-2 text-xs shrink-0">
+            Geen manager
+            <span class="size-2.5 rounded-full bg-neutral-600" />
+          </span>
+        </div>
+      </UCard>
+    </div>
+  </UCard>
 </template>
-
