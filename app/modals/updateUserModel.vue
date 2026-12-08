@@ -25,14 +25,8 @@
 
         <div>
           <label class="block text-sm text-gray-400 mb-2">Rollen</label>
-          <USelect
-            v-model="form.selectRolesId"
-            :items="roleItems"
-            multiple
-            :portal="false"
-            placeholder="Selecteer rollen"
-            class="w-full"
-          />
+          <USelect v-model="form.selectRolesId" :items="roleItems" :portal="false" placeholder="Selecteer rollen"
+            class="w-full" />
         </div>
       </form>
 
@@ -70,7 +64,7 @@ const form = ref({
   username: props.user.username,
   email: props.user.email,
   password: '',
-  selectRolesId: (props.user.roles ?? []).map(r => r.id),
+  selectRolesId: props.user.roles?.[0]?.id as number | undefined,
 })
 
 const loading = ref(false)
@@ -101,7 +95,7 @@ async function handleSubmit() {
     })
     await $fetch(`/api/user_roles/${props.user.id}`, {
       method: 'PUT',
-      body: { roleIds: form.value.selectRolesId },
+      body: { roleId: form.value.selectRolesId ?? null },
     })
     emit('updated')
     emit('close')
