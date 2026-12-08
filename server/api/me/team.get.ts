@@ -10,7 +10,7 @@ export default defineEventHandler(async (event) => {
     const client = await serverSupabaseClient(event)
 
     const { data, error } = await client
-        .from('user_team')
+        .from('user_link')
         .select('team_id, teams(id, team_name, manager_id)')
         .eq('user_id', userId)
         .maybeSingle()

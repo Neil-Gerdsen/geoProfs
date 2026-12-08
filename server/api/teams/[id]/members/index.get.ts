@@ -5,7 +5,7 @@ export default defineEventHandler(async (event) => {
     const client = await serverSupabaseClient(event)
 
     const { data: links, error } = await client
-        .from('user_team').select('user_id').eq('team_id', id)
+        .from('user_link').select('user_id').eq('team_id', id)
     if (error) throw createError({ statusCode: 500, statusMessage: error.message })
 
     const ids = (links ?? []).map(l => l.user_id)
