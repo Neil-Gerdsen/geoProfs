@@ -6,6 +6,7 @@ definePageMeta({ layout: 'sidebar' })
 const supabase = useSupabaseClient()
 const userSession = useSupabaseUser()
 const { userName } = await useCurrentUser()
+const { data: teams } = await useFetch('/api/teams')
 
 function getInitials(naam: string) {
   const parts = naam.trim().split(/\s+/)
@@ -14,10 +15,10 @@ function getInitials(naam: string) {
 }
 
 const stats = computed(() => [
-  { value: '2', label: 'Verlofaanvragen' },
-  { value: '1', label: 'Manager(s) met verlof vandaag' },
-  { value: '1', label: 'Manager(s) ziek vandaag' },
-  { value: '2', label: 'Teams zonder manager vandaag' }
+  { value: 'N/A', label: 'Verlofaanvragen' },
+  { value: 'N/A', label: 'Manager(s) met verlof vandaag' },
+  { value: 'N/A', label: 'Manager(s) ziek vandaag' },
+  { value: 'N/A', label: 'Teams zonder manager vandaag' }
 ])
 
 interface Manager {
@@ -73,9 +74,9 @@ onMounted(() => {
     <UCard class="bg-black text-white rounded-2xl border-none" :ui="{ body: 'p-6 sm:p-8' }">
       <p class="text-2xl font-bold mb-4">Teams</p>
       <div class="flex flex-col gap-4">
-        <UCard v-for="n in 5" :key="n">
+        <UCard v-for="team in teams" :key="team.id">
           <div class="flex items-center gap-3">
-            <p>Team {{ n }}</p>
+            <p>{{ team.team_name }}</p>
           </div>
         </UCard>
       </div>
