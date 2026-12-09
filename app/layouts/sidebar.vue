@@ -20,6 +20,8 @@ const navGroups: { navitems: NavigationMenuItem[] }[] = [
     items: [
       { label: 'Dashboard', icon: 'i-lucide-layout-dashboard', to: '/dashboard' },
       { label: 'Team dashboard', icon: 'i-lucide-layout-grid', to: '/team-dashboard' },
+      { label: 'Verlof aanvragen', icon: 'i-lucide-calendar-plus', to: '/verlof-aanvragen' },
+      { label: 'Ziekmelden', icon: 'i-lucide-heart-pulse', to: '/ziekmelden' },
       { label: 'Verlofaanvragen', icon: 'i-lucide-inbox', to: '/verlof-inbox' },
       { label: 'Planning', icon: 'i-lucide-calendar-range', to: '/planning' },
       { label: 'Notificaties', icon: 'i-lucide-bell', to: '/notificaties' }
