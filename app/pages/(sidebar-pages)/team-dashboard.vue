@@ -11,6 +11,18 @@ const weekNummer = computed(() => {
   return Math.ceil((((d - jaarStart) / 86400000) + 1) / 7)
 })
 
+const { data: myTeams } = await useFetch('/api/me/teams')
+const teamId = computed(() => myTeams.value?.[0]?.id ?? null)
+
+const { data: members } = await useFetch(
+    () => teamId.value ? `/api/teams/${teamId.value}/members` : null,
+    { watch: [teamId] }
+)
+const aantalLeden = computed(() => members.value?.length ?? 0)
+const aantalVerlof = computed(() => members.value?.filter(m => m.status === 'vrij').length ?? 0)
+const aantalZiek = computed(() => members.value?.filter(m => m.status === 'ziek').length ?? 0)
+const aantalAanwezig = computed(() => members.value?.filter(m => m.status === 'aanwezig').length ?? 0)
+
 definePageMeta({ layout: 'sidebar' })
 
 const supabase = useSupabaseClient()
@@ -24,10 +36,10 @@ function getInitials(naam: string) {
 }
 
 const stats = computed(() => [
-  { value: '4', label: 'Openstaande vragen' },
-  { value: '2', label: 'Teamleden met verlof vandaag' },
-  { value: '8', label: 'Teamleden' },
-  { value: '1', label: 'Ziek vandaag' }
+  { value: 'N/A', label: 'Openstaande vragen' },
+  { value: aantalVerlof.value, label: 'Teamleden met verlof vandaag' },
+  { value: aantalAanwezig.value, label: 'Teamleden aanwezig' },
+  { value: aantalZiek.value, label: 'Ziek vandaag' }
 ])
 
 interface User {
@@ -82,10 +94,21 @@ onMounted(() => {
   <UCard class="bg-black text-white rounded-2xl border-none" :ui="{ body: 'p-6 sm:p-8' }">
     <p class="text-2xl font-bold mb-4">Teamaanwezigheid week {{ weekNummer }}</p>
     <div class="flex flex-col gap-4">
-      <UCard v-for="user in users" :key="user.email">
+      <UCard v-for="user in members" :key="user.id">
         <div class="flex items-center gap-3">
-          <UAvatar :text="user.userInitials" size="sm" class="bg-neutral-800 text-white font-mono font-medium" />
+
+          <UAvatar :text="getInitials(user.username || user.email)" size="sm"
+                   class="bg-neutral-800 text-white font-mono font-medium" />
           <p>{{ user.username || user.email }}</p>
+          <span class="text-xs text-neutral-400 ml-auto capitalize">{{ user.status }}</span>
+          <span
+              class="size-2.5 rounded-full shrink-0"
+              :class="{
+              'bg-green-500': user.status === 'aanwezig',
+              'bg-red-500':   user.status === 'ziek',
+              'bg-blue-500': user.status === 'vrij'
+              }"
+          />
         </div>
       </UCard>
     </div>
