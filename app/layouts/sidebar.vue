@@ -36,7 +36,8 @@ const navGroups: { navitems: NavigationMenuItem[] }[] = [
     roles: ['Admin'],
     items: [
       { label: 'Teams', icon: 'i-lucide-users-round', to: '/teams' },
-      { label: 'Office managers', icon: 'i-lucide-briefcase', to: '/office-managers' }
+      { label: 'Office managers', icon: 'i-lucide-briefcase', to: '/office-managers' },
+      { label: 'Team Beheer', icon: 'i-lucide-users-round', to: '/teamsBeheer' }
     ]
   }
 ]
