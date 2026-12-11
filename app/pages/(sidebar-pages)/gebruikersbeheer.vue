@@ -13,11 +13,16 @@ interface User {
   username?: string
   user_metadata?: { username?: string }
   roles?: { id: number }[]
+  teams?: { id: number }[]
 }
 interface Role {
   id: number
   name: string
   permissions: string[]
+}
+interface Team {
+  id: number
+  team_name: string
 }
 const users = ref<User[]>([])
 const roles = ref<Role[]>([])
@@ -33,6 +38,8 @@ const showRoleModalUpdate = ref(false);
 const showModalDelete = ref(false)
 const selectedUser = ref<User | null>(null)
 const selectedRole = ref<Role | null>(null)
+const teams = ref<Team[]>([])
+
 const successMessage = ref('')
 
 async function fetchRoles() {
@@ -57,14 +64,37 @@ async function fetchRoles() {
 
 }
 
+
+async function fetchTeams() {
+  loading.value = true
+  errorMessage.value = ''
+
+  try {
+    const response = await $fetch<Team[]>('/api/teams/all')
+
+    console.log('API response:', response)
+
+    teams.value = response
+
+    console.log('Teams:', teams.value)
+
+  } catch (error) {
+    console.error('Fout bij ophalen teams:', error)
+    errorMessage.value = 'Teams konden niet worden opgehaald.'
+  } finally {
+    loading.value = false
+  }
+}
+
 async function fetchUsers() {
   loading.value = true
   errorMessage.value = ''
 
   try {
-    const [response, userRoleLinks] = await Promise.all([
+    const [response, userRoleLinks, userTeamLinks] = await Promise.all([
       $fetch<User[]>('/api/user/all'),
-      $fetch<{ user_id: string; role_id: number }[]>('/api/user_roles/all')
+      $fetch<{ user_id: string; role_id: number }[]>('/api/user_roles/all'),
+      $fetch<{ user_id: string; team_id: number }[]>('/api/user_teams/all')
     ])
 
     users.value = response.map(user => ({
@@ -73,7 +103,10 @@ async function fetchUsers() {
       username: user.user_metadata?.username || user.username || '',
       roles: userRoleLinks
         .filter(link => link.user_id === user.id)
-        .map(link => ({ id: link.role_id }))
+        .map(link => ({ id: link.role_id })),
+         teams: userTeamLinks
+        .filter(link => link.user_id === user.id)
+        .map(link => ({ id: link.team_id }))
     }))
   } catch (error) {
     console.error('Fout bij ophalen gebruikers:', error)
@@ -86,6 +119,7 @@ async function fetchUsers() {
 function refreshData() {
   fetchUsers()
   fetchRoles()
+  fetchTeams()
 }
 
 // Verwijdermodal openen
@@ -171,6 +205,7 @@ function showSuccess(message: string) {
 onMounted(() => {
   fetchUsers()
   fetchRoles()
+  fetchTeams()
 })
 </script>
 
@@ -207,11 +242,11 @@ onMounted(() => {
       <!-- Add User Modal -->
       <AddUserModal v-if="open" @close="open = false" @refresh="refreshData" />
       <AddRoleModal v-if="addRoleOpen" @close="addRoleOpen = false" @create="fetchRoles" />
-      <UpdateRoleModel v-if="showRoleModalUpdate && selectedRole" :role="selectedRole" @close="showRoleModalUpdate = false"
-        @updated="fetchRoles" />
+      <UpdateRoleModel v-if="showRoleModalUpdate && selectedRole" :role="selectedRole"
+        @close="showRoleModalUpdate = false" @updated="fetchRoles" />
 
-      <UpdateUserModel v-if="showUserModalUpdate && selectedUser" :user="selectedUser" @close="showUserModalUpdate = false"
-        @updated="fetchUsers" />
+      <UpdateUserModel v-if="showUserModalUpdate && selectedUser" :user="selectedUser"
+        @close="showUserModalUpdate = false" @updated="fetchUsers" />
 
 
       <!-- Loading -->
