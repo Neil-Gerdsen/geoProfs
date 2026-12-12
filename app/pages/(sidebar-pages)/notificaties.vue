@@ -51,14 +51,18 @@ const formatMoment = (d: string) => new Date(d).toLocaleString('nl-NL', {
       <!-- Eén kaart per ziekmelding -->
       <UCard v-for="melding in gefilterd" :key="melding.id" class="bg-black text-white rounded-2xl border-none"
         :ui="{ body: 'px-6 py-4 sm:px-6 sm:py-4' }">
-        <div class="grid grid-cols-[2fr_2fr_1fr] gap-4 items-center text-xs">
+        <div class="grid grid-cols-[2fr_2fr_2fr_1fr] gap-4 items-center text-xs">
           <span class="font-semibold">{{ melding.naam }}</span>
           <span>Ziek gemeld op {{ formatMoment(melding.ziek_vanaf) }}</span>
+
+          <!-- Betergemeld op, of "Nog ziek" zolang er geen herstel is -->
+          <span v-if="melding.hersteld_op">Beter gemeld op {{ formatMoment(melding.hersteld_op) }}</span>
+          <span v-else class="text-neutral-400">Nog ziek</span>
 
           <!-- Speciale melding: alleen als de medewerker die dag verlof had -->
           <span class="text-right">
             <UBadge v-if="melding.op_verlof" color="warning" variant="subtle" icon="i-lucide-triangle-alert">
-              ! Ziek op verlofdag
+              ! Ziek op verlofdag(en)
             </UBadge>
           </span>
         </div>
