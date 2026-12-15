@@ -8,7 +8,7 @@ export default defineEventHandler(async (event) => {
 
     const client = await serverSupabaseClient(event)
     const { data, error } = await client
-        .from('verlof_test')
+        .from('verlof_dagen')
         .select('verlof_dagen')
         .eq('id', user.id ?? user.sub)
         .maybeSingle()

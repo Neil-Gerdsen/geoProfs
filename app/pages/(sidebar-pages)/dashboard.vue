@@ -22,7 +22,7 @@ const aankomend = computed(() =>
 const lopend = computed(() => aanvragen.value.filter(a => a.status === 'aangevraagd').length)
 
 // 2. Gegevens verwerken
-// Verlof data uit verlof_test
+// Verlof data uit verlof_dagen
 const totalBudgetDays = 32 // Standaard jaartotaal
 
 const formatDays = (days: number | null) => days != null ? `${Number(days.toFixed(2))} dagen` : '?'

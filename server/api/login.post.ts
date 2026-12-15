@@ -2,7 +2,7 @@ import { createError, readBody, getRequestIP, setResponseHeader } from 'h3'
 import { serverSupabaseClient } from '#supabase/server'
 
 const MAX_ATTEMPTS = 5
-const WINDOW_IN_SECONDS = 300 
+const WINDOW_IN_SECONDS = 300
 
 export default defineEventHandler(async (event) => {
   const clientIp = getRequestIP(event, { xForwardedFor: true }) || '127.0.0.1'
@@ -23,7 +23,7 @@ export default defineEventHandler(async (event) => {
   if (record.count >= MAX_ATTEMPTS) {
     const retryAfter = Math.ceil((record.resetAt - now) / 1000)
     setResponseHeader(event, 'Retry-After', retryAfter)
-    
+
     throw createError({
       statusCode: 429,
       statusMessage: `Te veel mislukte inlogpogingen. Probeer het over ${Math.ceil(retryAfter / 60)} minuten opnieuw.`
@@ -49,6 +49,7 @@ export default defineEventHandler(async (event) => {
     email: body.email.trim(),
     password: body.password
   })
+ 
 
   if (error || !data.session) {
     record.count++

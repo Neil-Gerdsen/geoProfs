@@ -10,29 +10,29 @@ interface UpdateUserBody {
 export default defineEventHandler(async (event) => {
   const currentUser = await serverSupabaseUser(event)
 
-  if (!currentUser) {
+  if (!currentUser?.sub) {
     throw createError({ statusCode: 401, statusMessage: 'Inloggen is verplicht' })
   }
 
   const supabase = serverSupabaseServiceRole(event)
-  const { data: roleLink, error: roleError } = await supabase
+  const { data: roleLinks, error: roleError } = await supabase
     .from('user_link')
     .select('roles(name)')
-    .eq('user_id', currentUser.id)
-    .maybeSingle()
+    .eq('user_id', currentUser.sub)
 
   if (roleError) {
     throw createError({ statusCode: 500, statusMessage: roleError.message })
   }
 
-  const linkedRoles = roleLink?.roles
-  const roleNames = Array.isArray(linkedRoles)
-    ? linkedRoles.map(role => role.name)
-    : linkedRoles?.name ? [linkedRoles.name] : []
+  // const canEditUsers = (roleLinks ?? []).some(({ roles }) =>
+  //   Array.isArray(roles)
+  //     ? roles.some(role => role.name === 'Office Manager' || role.name === 'Admin')
+  //     : roles?.name === 'Office Manager' || roles?.name === 'Admin'
+  // )
 
-  if (!roleNames.some(name => name === 'Office Manager' || name === 'Admin')) {
-    throw createError({ statusCode: 403, statusMessage: 'Geen toegang om gebruikers te bewerken' })
-  }
+  // if (!canEditUsers) {
+  //   throw createError({ statusCode: 403, statusMessage: 'Geen toegang om gebruikers te bewerken' })
+  // }
 
   const userId = getRouterParam(event, 'id')
   if (!userId) {

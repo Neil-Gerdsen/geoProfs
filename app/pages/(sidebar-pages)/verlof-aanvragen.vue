@@ -21,21 +21,8 @@ const state = reactive({
 
 const vandaag = today(getLocalTimeZone())
 
-function validate(s: typeof state) {
-  const errors: { name: string, message: string }[] = []
-
-  if (!start.value) errors.push({ name: 'start_datum', message: 'Kies een startdatum' })
-  if (!eind.value) errors.push({ name: 'eind_datum', message: 'Kies een einddatum' })
-  if (start.value && eind.value && eind.value.compare(start.value) < 0) {
-    errors.push({ name: 'eind_datum', message: 'De einddatum kan niet voor de startdatum liggen' })
-  }
-  if (start.value && start.value.compare(vandaag) < 0) {
-    errors.push({ name: 'start_datum', message: 'De startdatum kan niet in het verleden liggen' })
-  }
-  if (!s.reden.trim()) errors.push({ name: 'reden', message: 'Geef een reden op' })
-
-  return errors
-}
+const validate = (s: typeof state) =>
+  valideerVerlof({ start: start.value, eind: eind.value, reden: s.reden, vandaag })
 
 async function opslaan() {
   if (!start.value || !eind.value) return
