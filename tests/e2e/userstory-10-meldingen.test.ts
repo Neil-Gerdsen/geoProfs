@@ -1,6 +1,7 @@
+/// <reference types="node" />
 
 import 'dotenv/config'
-import { describe, it, expect, beforeAll, afterAll } from 'vitest'
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest'
 import { chromium, type Browser, type Page } from 'playwright-core'
 import { createClient } from '@supabase/supabase-js'
 
@@ -14,7 +15,7 @@ const medewerkerTeam2 = 'medewerker2@medewerker.com'
 // Supabase adminclient
 const admin = createClient(
     process.env.SUPABASE_URL!,
-    process.env.TEST_SECRET_KEY!,
+    process.env.NUXT_SUPABASE_SECRET_KEY!,
     { auth: { persistSession: false } }
 )
 
@@ -127,10 +128,26 @@ async function maakVerlof(email: string, wachtwoord: string) {
 // Inloggen als een account
 async function inloggen(email: string, wachtwoord: string): Promise<Page> {
     const page = await browser.newPage()
-    await page.goto(`${BASE_URL}/login`)
 
-    await page.locator('#email').fill(email)
-    await page.locator('#password').fill(wachtwoord)
+    // wacht tot de pagina klaar is met laden
+    await page.goto(`${BASE_URL}/login`, { waitUntil: 'networkidle' })
+
+    const emailVeld = page.locator('#email')
+    const wachtwoordVeld = page.locator('#password')
+
+    // vul in en controleer of het is blijven staan, anders opnieuw proberen
+    await vi.waitFor(async () => {
+        await emailVeld.fill(email)
+        await wachtwoordVeld.fill(wachtwoord)
+
+        const emailOk = (await emailVeld.inputValue()) === email
+        const wachtwoordOk = (await wachtwoordVeld.inputValue()) === wachtwoord
+
+        if (!emailOk || !wachtwoordOk) {
+            throw new Error('Velden zijn gewist, opnieuw proberen')
+        }
+    }, { timeout: 15_000, interval: 500 })
+
     await page.getByRole('button', { name: 'Inloggen' }).click()
 
     return page
@@ -156,7 +173,7 @@ async function ziekMelden(page: Page) {
 // Browser starten en sluiten
 beforeAll(async () => {
     browser = await chromium.launch({
-        headless: true,
+        headless: false,
         channel: 'chrome',
         slowMo: 500
     })
